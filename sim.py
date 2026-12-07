@@ -106,14 +106,15 @@ for k,p in models.items():
     th=np.quantile(p,0.8); print(k,'sens@top20%',round(((p>=th)&(y==1)).sum()/y.sum(),3))
 # plots
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+import os; os.makedirs('figures', exist_ok=True)
 plt.rcParams.update({'font.size':8,'font.family':'serif'})
 fig,ax=plt.subplots(figsize=(3.3,2.6))
 for k,p in models.items():
     fpr,tpr,_=roc_curve(y,p); ax.plot(fpr,tpr,label=f"{k.split(' (')[0]} {k.split('(')[1][:-1]} (AUC {B[k]['AUC']:.2f})")
 ax.plot([0,1],[0,1],'k:',lw=.8); ax.set_xlabel('False positive rate'); ax.set_ylabel('True positive rate'); ax.legend(fontsize=6,loc='lower right'); ax.grid(alpha=.3)
-plt.tight_layout(); plt.savefig('roc.pdf')
+plt.tight_layout(); plt.savefig('roc.pdf'); plt.savefig('figures/roc.png', dpi=200)
 fig,ax=plt.subplots(figsize=(3.3,2.4)); xs=np.arange(3); w=.35
 ax.bar(xs-w/2,[A[s]['thr']['F1'] for s in A],w,label='Threshold rule'); ax.bar(xs+w/2,[A[s]['gbm']['F1'] for s in A],w,label='Feature-based GBM')
 ax.set_xticks(xs); ax.set_xticklabels([f'{s:.2f}' for s in A]); ax.set_xlabel('Sensing noise $\\sigma$ (m)'); ax.set_ylabel('F1 (fall class)'); ax.set_ylim(0,1.05); ax.legend(fontsize=6,loc='lower left'); ax.grid(alpha=.3,axis='y')
-plt.tight_layout(); plt.savefig('noise.pdf')
+plt.tight_layout(); plt.savefig('noise.pdf'); plt.savefig('figures/noise.png', dpi=200)
 json.dump({'A':{str(k):v for k,v in A.items()},'B':B,'prev':float(y.mean())},open('res.json','w'),indent=1)
